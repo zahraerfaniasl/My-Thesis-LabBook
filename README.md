@@ -265,15 +265,3 @@ tar -xvf CARLA_0.9.10.tar.gz .../carla-0.9.10-py3.7-linux-x86_64.egg
 ### ۸.۴. اتصال کلاینت به کانتینر داکر (Client-Docker Connectivity)
 
 * **چالش فنی:** اسکریپت‌های پایتون در هنگام `import carla` با خطای `ModuleNotFoundError` مواجه می‌شدند، زیرا فایل `.egg` یک پکیج استاندارد نیست و در مسیرهای پیش‌فرض پایتون (`site-packages`) قرار ندارد.
-* **راهکار نهایی (Smart Auto-Discovery Script):**
-* پیاده‌سازی یک مکانیزم "کشف خودکار" در ابتدای اسکریپت‌های پایتون که قبل از ایمپورت کردن ماژول، مسیر فایل `.egg` را پیدا کرده و به `sys.path` اضافه می‌کند:
-
-
-```python
-sys.path.append(glob.glob("**/carla-*-py3.7-*.egg", recursive=True)[0])
-import carla
-
-```
-
-
-* **نتیجه تست:** اتصال موفقیت‌آمیز کلاینت (Ubuntu Host) به سرور (Docker Container) روی پورت `localhost:2000` و دریافت نام نقشه (`Town04`).
