@@ -78,8 +78,7 @@ sudo tee /etc/apt/sources.list.d/nvidia-container-toolkit.list
 sudo apt update
 sudo apt install nvidia-container-toolkit -y
 
-# تنظیم Runtime داکر برای شناختن گرافیک
-# Set docker Runtime to recognize graphic
+# Set up Docker runtime to recognize the GPU
 
 sudo nvidia-ctk runtime configure --runtime=docker
 sudo systemctl restart docker
@@ -196,24 +195,20 @@ Failed ❌
 * کد جایگزین (ساخت محیط مجازی با پایتون 3.7 با اجبار به استفاده از conda-forge و نادیده گرفتن لایسنس‌های اصلی):
   
 ```bash
-# 1. افزایش زمان تایم‌اوت (برای حل مشکل کندی اینترنت)
 
-# 1. Increase timeout period (for network ...)
+# 1. Increase timeout period (to solve slow internet issues)
 
 conda config --set remote_read_timeout_secs 300.0
 
-# 2. حذف کانال‌های پیش‌فرض مزاحم از کانفیگ (که ارور لایسنس میدهند)
-# 2. Remove default annoying channels from config ( which cause licence error )
+# 2. Remove default problematic channels from config (which cause license errors)
 
 conda config --remove channels defaults --force
 
-# 3. اضافه کردن کانال رایگان و متن باز (اجبار به استفاده از conda-forge)
-# 3. Add gratis and open-source channel (use conda-forge)
+# 3. Add a free and open-source channel (forcing the use of conda-forge)
 
 conda config --add channels conda-forge
 conda config --set channel_priority strict
 
-# 4. ساخت محیط
 # 4. Create enviroment
  
 conda create -n v2x_client python=3.7 -y
@@ -249,27 +244,22 @@ Failed ❌
 
 
 ```bash
-# 1. نصب wget (اگر نصب نیست)
 # 1. Install wget
 
 sudo apt install wget -y
 
-# 2. دانلود فایل اصلی PyTorch 1.13.1 (مخصوص پایتون 3.7 و CUDA 11.7)
-# فلگ -c باعث می‌شود اگر اینترنت قطع شد، با اجرای دوباره دستور، دانلود از ادامه انجام شود.
 
-# 2. Download main  PyTorch 1.13.1 file(particular for python 3.7 and CUDA 11.7)
-# Flag -c operate for ....
+# 2. Download main PyTorch 1.13.1 file (for Python 3.7 and CUDA 11.7)
+# The -c flag ensures that if internet connection drops, rerunning the command will resume download from where it left off.
 
 wget -c https://download.pytorch.org/whl/cu117/torch-1.13.1%2Bcu117-cp37-cp37m-linux_x86_64.whl
 
-# 3. دانلود TorchVision (مکمل بینایی ماشین)
 
-# 3. Download TorchVision (machine vision complementary)
+# 3. Download TorchVision (computer vision companion)
 
 wget -c https://download.pytorch.org/whl/cu117/torchvision-0.14.1%2Bcu117-cp37-cp37m-linux_x86_64.whl
 
-# 4. دانلود Torchaudio (فقط برای تکمیل وابستگی ها)
-# 4. Download Torchaudio (to compelete applications)
+# 4. Download Torchaudio (only for completing dependencies)
 
 wget -c https://download.pytorch.org/whl/cu117/torchaudio-0.13.1%2Bcu117-cp37-cp37m-linux_x86_64.whl
 
@@ -301,24 +291,20 @@ pip install torchaudio-0.13.1+cu117-cp37-cp37m-linux_x86_64.whl
 
 ```bash
 
-# 1. ساخت پوشه و رفتن به آن
-# 1. Create folder ...
+# 1. Create directory and navigate to it
 
 mkdir -p ~/carla_client_lib
 cd ~/carla_client_lib
 
-# 2. دانلود فایل کلاینت (اگر قبلاً دانلود نشده)
-# 2. download client file
+# 2. Download client file 
 
 wget -c https://carla-releases.s3.eu-west-3.amazonaws.com/Linux/CARLA_0.9.10.tar.gz
 
-# 3. استخراج فایل Egg (قلب تپنده ارتباط با سرور)
-# 3. extract Egg file 
+# 3. Extract Egg file 
 
 tar -xvf CARLA_0.9.10.tar.gz CARLA_0.9.10/PythonAPI/carla/dist/carla-0.9.10-py3.7-linux-x86_64.egg --strip-components=4
 
-# 4. نصب سایر کتابخانه‌های گرافیکی و محاسباتی مورد نیاز
-# 4. install other required graphical and computing labs
+# 4. Install other required graphical and computational libraries
 
 pip install --default-timeout=1000 pygame numpy networkx open3d shapely
 
@@ -333,8 +319,7 @@ pip install --default-timeout=1000 pygame numpy networkx open3d shapely
 ۱. یک فایل جدید ساخته و کد تست را اجرا کردیم:
 
 ```bash
-# ساخت فایل تست
-# creat test file
+# Creat test file
 
 nano test_final.py
 
@@ -348,8 +333,7 @@ import glob
 import time
 
 try:
- # آدرس‌دهی داینامیک به فایل Egg که دانلود کردیم
-# address the Egg file dynamically
+# Dynamic addressing for the downloaded Egg file
 
     egg_file = os.path.expanduser("~/carla_client_lib/carla-0.9.10-py3.7-linux-x86_64.egg")
     sys.path.append(egg_file)
@@ -362,13 +346,11 @@ except IndexError:
 def main():
     print("🔄 Attempting to connect to CARLA Server at localhost:2000...")
     try:
- # اتصال به سرور (با تایم‌اوت ۱۰ ثانیه)
-# connect to server(by 10 sec timeout)
+# Connect to server (with 10-second timeout)
 
         client = carla.Client('localhost', 2000)
         client.set_timeout(10.0)
- # دریافت اطلاعات جهان
-# get world information
+# Get world information
 
         world = client.get_world()
         print(f"\n🌟 SUCCESS! Connected to Simulator.")
@@ -405,12 +387,10 @@ import sys
 import time
 
 # --- AUTO-DISCOVERY MAGIC ---
-# این بخش خودکار می‌گردد تا فایل اگ را پیدا کند
-# this part automatically finds the Egg file 
+# This section automatically findes the Egg file
 
 try:
-    # جستجو در پوشه هوم و پوشه فعلی
-# search in home and current folder
+# search  in home and current directories
 
     search_paths = [
         os.path.expanduser("~/carla_client_lib/*.egg"),
