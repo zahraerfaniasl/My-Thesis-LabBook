@@ -2,7 +2,7 @@
 # مستندات فنی: راه‌اندازی شبیه‌ساز CARLA روی سخت‌افزار مدرن
 
 **تاریخ:** ۷ ژانویه ۲۰۲۶
-**نویسنده:** [نام شما]
+**نویسنده:** [زهرا عرفانی]
 **موضوع:** چالش‌ها و راهکارهای نصب CARLA 0.9.10 روی Ubuntu 22.04 با گرافیک RTX 4060
 
 ---
@@ -23,7 +23,7 @@
 ابتدا تلاش شد طبق داکیومنت‌های قدیمی CARLA، از اوبونتو ۱۸ یا ۲۰ استفاده شود.
 
 * **مشکل:** این نسخه‌های قدیمی دارای کرنل‌های قدیمی (Linux Kernel 4.x/5.4) هستند که کارت گرافیک‌های سری RTX 40 را به درستی نمی‌شناسند.
-* **نتیجه:** مواجهه با صفحه سیاه (Black Screen)، عدم کارکرد Wi-Fi و رزولوشن پایین بعد از نصب.
+* **نتیجه:** مواجهه با صفحه سیاه (Black Screen) و رزولوشن پایین بعد از نصب.
 
 ### تصمیم نهایی (The Pivot)
 
@@ -46,43 +46,15 @@
 
 ---
 
-## ۴. عبور از سد اینترنت (Network & Censorship)
-
-برای دانلود داکر و ایمیج‌های سنگین، نیاز به اینترنت آزاد بود.
-
-### تلاش ۱: Lantern (ناموفق)
-
-* فایل `.deb` لنترن دانلود و با دستور `sudo apt install` نصب شد.
-* **مشکل:** برنامه از محیط گرافیکی اجرا نشد. دستور `lantern` در ترمینال اجرا شد اما ارور `command not found` یا عدم اتصال داد.
-
-### تلاش ۲: Hiddify (موفقیت‌آمیز)
-
-از ابزار Hiddify (مبتنی بر V2Ray/Sing-box) استفاده شد که بدون نصب کار می‌کند.
-
-**دستورات اجرا:**
-
-```bash
-# دانلود نسخه AppImage
-wget https://github.com/hiddify/hiddify-next/releases/download/v2.0.5/Hiddify-Linux-x64.AppImage
-
-# قابل اجرا کردن فایل
-chmod +x Hiddify-Linux-x64.AppImage
-
-# اجرا
-./Hiddify-Linux-x64.AppImage
-
-```
-
-* **تنظیمات:** استفاده از حالت **WARP** و تایید اتصال با دستور `curl -I https://www.google.com`.
-
----
-
-## ۵. نصب Docker و NVIDIA Container Toolkit (مهم‌ترین بخش)
+## ۴. نصب Docker و NVIDIA Container Toolkit (مهم‌ترین بخش)
 
 برای اینکه CARLA بتواند از داخل داکر به کارت گرافیک RTX 4060 دسترسی داشته باشد، نصب `nvidia-container-toolkit` الزامی بود.
 
 ### گام ۱: پیش‌نیازها
 
+```bash
+?
+```
 ابتدا ارور `curl not found` دریافت شد که با دستور زیر حل شد:
 
 ```bash
@@ -107,6 +79,8 @@ sudo apt update
 sudo apt install nvidia-container-toolkit -y
 
 # تنظیم Runtime داکر برای شناختن گرافیک
+# Set docker Runtime to recognize graphic
+
 sudo nvidia-ctk runtime configure --runtime=docker
 sudo systemctl restart docker
 
@@ -125,7 +99,7 @@ sudo docker run --rm --gpus all ubuntu nvidia-smi
 
 ---
 
-## ۶. دانلود ایمیج CARLA (فراز و نشیب‌ها)
+## ۵. دانلود ایمیج CARLA (فراز و نشیب‌ها)
 
 ### خطای نسخه (Tag Error)
 
@@ -142,14 +116,7 @@ sudo docker run --rm --gpus all ubuntu nvidia-smi
 > `Error response from daemon: Get "https://registry-1.docker.io/...": net/http: TLS handshake timeout`
 
 * **علت:** قطعی فیلترشکن یا مسدود بودن داکر هاب.
-* **راه حل:** روشن کردن مجدد Hiddify روی حالت WARP.
-
-### قطع شدن دانلود و Resume
-
-در حین دانلود فایل حجیم (۱۰ گیگابایت)، به اشتباه `Ctrl+C` زده شد.
-
-* **مشاهده:** پس از اجرای مجدد، لایه‌های دانلود شده پیام `Already exists` دادند و دانلود از لایه ناقص (لایه ۳ گیگابایتی) ادامه یافت.
-* **نکته ظاهری:** ترمینال به دلیل آپدیت همزمان چند لایه دچار بهم‌ریختگی متنی (Glitch) شد که طبیعی بود و نادیده گرفته شد.
+* **راه حل:** روشن کردن مجدد Hiddify روی حالت WARP(؟؟؟؟).
 
 **دستور نهایی دانلود:**
 
@@ -162,7 +129,7 @@ sudo docker pull carlasim/carla:0.9.10
 
 ---
 
-## ۷. اجرای نهایی (Launch)
+## ۶. اجرای نهایی (Launch)
 
 برای اجرای محیط گرافیکی CARLA از داخل داکر، نیاز به فوروارد کردن X11 بود.
 
@@ -193,37 +160,83 @@ xhost + && sudo docker run \
 
 ---
 
-## ۸. راه‌اندازی محیط توسعه کلاینت (Client-Side Environment Setup)
+## ۷. راه‌اندازی محیط توسعه کلاینت (Client-Side Environment Setup)
 
 **هدف:** ایجاد یک محیط ایزوله پایتون ۳.۷ روی سیستم میزبان (Ubuntu 22.04) جهت ارسال فرامین کنترلی به سرور شبیه‌ساز (که داخل داکر اجرا می‌شود) و دریافت داده‌های سنسور.
 
-### ۸.۱. مدیریت نسخه پایتون (Python Version Management)
+---
 
-* **صورت مسئله:** سیستم عامل Ubuntu 22.04 به‌صورت پیش‌فرض از Python 3.10 استفاده می‌کند، در حالی که API کلاینتِ CARLA 0.9.10 به شدت به Python 3.7 وابسته است. تغییر نسخه پایتون سیستمی ریسک شکستن OS را داشت.
-* **چالش فنی:** تلاش برای نصب پکیج‌های Conda با خطای `CondaToSNonInteractiveError` (مشکل لایسنس کانال‌های پیش‌فرض) و `ReadTimeoutError` (کندی شبکه در دریافت متادیتا) مواجه شد.
-* **راهکار نهایی:**
-1. استفاده از **Miniconda** جهت ساخت محیط ایزوله.
-2. تغییر کانال پیش‌فرض به `conda-forge` جهت دور زدن محدودیت‌های لایسنس:
+### ۷.۱. مدیریت نسخه پایتون (Python Version Management)
+
+**صورت مسئله:** سیستم عامل Ubuntu 22.04 به‌صورت پیش‌فرض از Python 3.10 استفاده می‌کند، در حالی که API کلاینتِ CARLA 0.9.10 به شدت به Python 3.7 وابسته است. تغییر نسخه پایتون سیستمی ریسک شکستن OS را داشت.
+
+**راهکار نهایی:**
+
+استفاده از **Miniconda** جهت ساخت محیط ایزوله
+
+
+۱. نصب Miniconda
 ```bash
-conda config --add channels conda-forge
-conda config --set channel_priority strict
+wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh
+bash Miniconda3-latest-Linux-x86_64.sh -b -p $HOME/miniconda
+source $HOME/miniconda/bin/activate
 
 ```
 
+۲. ساخت محیط مجازی با پایتون  3.7 با نام `v2x_client`:
 
-3. ساخت محیط مجازی با نام `v2x_client`:
 ```bash
 conda create -n v2x_client python=3.7 -y
 
 ```
+Failed ❌
+
+**چالش فنی:** تلاش برای نصب پکیج‌های Conda با خطای `CondaToSNonInteractiveError` (مشکل لایسنس کانال‌های پیش‌فرض) و `ReadTimeoutError` (کندی شبکه در دریافت متادیتا) مواجه شد.
+
+* کد جایگزین (ساخت محیط مجازی با پایتون 3.7 با اجبار به استفاده از conda-forge و نادیده گرفتن لایسنس‌های اصلی):
+  
+```bash
+# 1. افزایش زمان تایم‌اوت (برای حل مشکل کندی اینترنت)
+
+# 1. Increase timeout period (for network ...)
+
+conda config --set remote_read_timeout_secs 300.0
+
+# 2. حذف کانال‌های پیش‌فرض مزاحم از کانفیگ (که ارور لایسنس میدهند)
+# 2. Remove default annoying channels from config ( which cause licence error )
+
+conda config --remove channels defaults --force
+
+# 3. اضافه کردن کانال رایگان و متن باز (اجبار به استفاده از conda-forge)
+# 3. Add gratis and open-source channel (use conda-forge)
+
+conda config --add channels conda-forge
+conda config --set channel_priority strict
+
+# 4. ساخت محیط
+# 4. Create enviroment
+ 
+conda create -n v2x_client python=3.7 -y
 
 
+```
+۳. فعال‌سازی محیط
+```bash
+conda activate v2x_client
 
+```
 
+---
 
-### ۸.۲. نصب فریم‌ورک محاسباتی (PyTorch Integration)
+### ۷.۲. نصب فریم‌ورک محاسباتی (PyTorch Integration)
 
 * **صورت مسئله:** نیاز به اجرای مدل‌های هوش مصنوعی (پروژه V2Xverse) روی کارت گرافیک RTX 4060.
+
+```bash
+pip install torch==1.13.1+cu117 torchvision==0.14.1+cu117 torchaudio==0.13.1 --extra-index-url https://download.pytorch.org/whl/cu117
+
+```
+Failed ❌
 * **چالش فنی:**
 * پایتون ۳.۷ توسط نسخه‌های جدید PyTorch پشتیبانی نمی‌شود.
 * کارت RTX 4060 نیاز به CUDA 11.x دارد.
@@ -231,36 +244,225 @@ conda create -n v2x_client python=3.7 -y
 
 
 * **راهکار نهایی:**
-1. انتخاب نسخه خاص `Torch 1.13.1` + `CUDA 11.7` (نقطه تقاطع سازگاری پایتون ۳.۷ و سخت‌افزار ۴۰۶۰).
-2. استفاده از استراتژی **دانلود دستی با قابلیت Resume** (`wget -c`) و سپس نصب لوکال فایل‌های Wheel (`.whl`):
+۱. انتخاب نسخه خاص `Torch 1.13.1` + `CUDA 11.7` (نقطه تقاطع سازگاری پایتون ۳.۷ و سخت‌افزار ۴۰۶۰).
+۲. استفاده از استراتژی **دانلود دستی با قابلیت Resume** (`wget -c`) و سپس نصب لوکال فایل‌های Wheel (`.whl`):
+
+
 ```bash
+# 1. نصب wget (اگر نصب نیست)
+# 1. Install wget
+
+sudo apt install wget -y
+
+# 2. دانلود فایل اصلی PyTorch 1.13.1 (مخصوص پایتون 3.7 و CUDA 11.7)
+# فلگ -c باعث می‌شود اگر اینترنت قطع شد، با اجرای دوباره دستور، دانلود از ادامه انجام شود.
+
+# 2. Download main  PyTorch 1.13.1 file(particular for python 3.7 and CUDA 11.7)
+# Flag -c operate for ....
+
+wget -c https://download.pytorch.org/whl/cu117/torch-1.13.1%2Bcu117-cp37-cp37m-linux_x86_64.whl
+
+# 3. دانلود TorchVision (مکمل بینایی ماشین)
+
+# 3. Download TorchVision (machine vision complementary)
+
+wget -c https://download.pytorch.org/whl/cu117/torchvision-0.14.1%2Bcu117-cp37-cp37m-linux_x86_64.whl
+
+# 4. دانلود Torchaudio (فقط برای تکمیل وابستگی ها)
+# 4. Download Torchaudio (to compelete applications)
+
+wget -c https://download.pytorch.org/whl/cu117/torchaudio-0.13.1%2Bcu117-cp37-cp37m-linux_x86_64.whl
+
+```
+۳. نصب فایل های دانلود شده:
+
+```bash
+
 pip install torch-1.13.1+cu117-cp37-cp37m-linux_x86_64.whl
+pip install torchvision-0.14.1+cu117-cp37-cp37m-linux_x86_64.whl
+pip install torchaudio-0.13.1+cu117-cp37-cp37m-linux_x86_64.whl
 
 ```
 
+---
+
+### ۷.۳. نصب کتابخانه کلاینت CARLA (The Bridge Configuration)
 
 
-
-
-### ۸.۳. نصب کتابخانه کلاینت CARLA (The Bridge Configuration)
 
 * **تلاش ناموفق:** استفاده از دستور `pip install carla`.
 * *علت شکست:* مخزن PyPI نسخه 0.9.15 را نصب می‌کند که پروتکل شبکه آن با سرور 0.9.10 سازگار نیست.
-
+( کجا دستور اینستال کارلا دادیم؟ این همون بار اول انجام شد با موفقیت!!!)
 
 * **راهکار نهایی (Manual .egg Injection):**
-1. دانلود فایل فشرده `CARLA_0.9.10.tar.gz`.
-2. استخراج انحصاری فایل `.egg` (کتابخانه کامپایل شده پایتون):
+۱. دانلود فایل فشرده `CARLA_0.9.10.tar.gz`.
+۲. استخراج انحصاری فایل `.egg` (کتابخانه کامپایل شده پایتون):
+۳. نصب وابستگی‌های جانبی (`numpy`, `pygame`, `open3d`) از طریق pip.
+
 ```bash
-tar -xvf CARLA_0.9.10.tar.gz .../carla-0.9.10-py3.7-linux-x86_64.egg
+
+# 1. ساخت پوشه و رفتن به آن
+# 1. Create folder ...
+
+mkdir -p ~/carla_client_lib
+cd ~/carla_client_lib
+
+# 2. دانلود فایل کلاینت (اگر قبلاً دانلود نشده)
+# 2. download client file
+
+wget -c https://carla-releases.s3.eu-west-3.amazonaws.com/Linux/CARLA_0.9.10.tar.gz
+
+# 3. استخراج فایل Egg (قلب تپنده ارتباط با سرور)
+# 3. extract Egg file 
+
+tar -xvf CARLA_0.9.10.tar.gz CARLA_0.9.10/PythonAPI/carla/dist/carla-0.9.10-py3.7-linux-x86_64.egg --strip-components=4
+
+# 4. نصب سایر کتابخانه‌های گرافیکی و محاسباتی مورد نیاز
+# 4. install other required graphical and computing labs
+
+pip install --default-timeout=1000 pygame numpy networkx open3d shapely
 
 ```
 
+---
 
-3. نصب وابستگی‌های جانبی (`numpy`, `pygame`, `open3d`) از طریق pip.
+### ۷.۴. اتصال کلاینت به کانتینر داکر (Client-Docker Connectivity)
 
 
+باید ببینیم آیا کلاینت (روی اوبونتو ۲۲) می‌تواند سرور (داخل داکر) را ببیند یا خیر. 
+۱. یک فایل جدید ساخته و کد تست را اجرا کردیم:
 
-### ۸.۴. اتصال کلاینت به کانتینر داکر (Client-Docker Connectivity)
+```bash
+# ساخت فایل تست
+# creat test file
+
+nano test_final.py
+
+```
+۲. کد زیر داخل فایل نوشته شد: 
+
+```bash
+import sys
+import os
+import glob
+import time
+
+try:
+ # آدرس‌دهی داینامیک به فایل Egg که دانلود کردیم
+# address the Egg file dynamically
+
+    egg_file = os.path.expanduser("~/carla_client_lib/carla-0.9.10-py3.7-linux-x86_64.egg")
+    sys.path.append(egg_file)
+    import carla
+    print("✅ Library Import Successful: carla")
+except IndexError:
+    print("❌ ERROR: carla egg file not found in ~/carla_client_lib")
+    sys.exit(1)
+
+def main():
+    print("🔄 Attempting to connect to CARLA Server at localhost:2000...")
+    try:
+ # اتصال به سرور (با تایم‌اوت ۱۰ ثانیه)
+# connect to server(by 10 sec timeout)
+
+        client = carla.Client('localhost', 2000)
+        client.set_timeout(10.0)
+ # دریافت اطلاعات جهان
+# get world information
+
+        world = client.get_world()
+        print(f"\n🌟 SUCCESS! Connected to Simulator.")
+        print(f"🗺️  Map Name: {world.get_map().name}")
+        print(f"🖥️  Server Version: {client.get_server_version()}")
+        
+    except RuntimeError as e:
+        print(f"\n❌ CONNECTION FAILED: {e}")
+        print("💡 Hint: Ensure Docker container is running with ports 2000-2002 mapped.")
+
+if __name__ == '__main__':
+    main()
+
+```
+فایل را ذخیره`(Ctrl+X, Y, Enter)`و اجرا کردیم: 
+
+```bash
+python test_final.py
+
+```
+Failed ❌
 
 * **چالش فنی:** اسکریپت‌های پایتون در هنگام `import carla` با خطای `ModuleNotFoundError` مواجه می‌شدند، زیرا فایل `.egg` یک پکیج استاندارد نیست و در مسیرهای پیش‌فرض پایتون (`site-packages`) قرار ندارد.
+
+
+* **راهکار نهایی(Smart Auto-Discovery Script):**
+ 
+پیاده‌سازی یک مکانیزم "کشف خودکار" در ابتدای اسکریپت‌های پایتون که قبل از ایمپورت کردن ماژول، مسیر فایل`.egg`را پیدا کرده و به`sys.path`اضافه می‌کند:
+
+```bash
+import glob
+import os
+import sys
+import time
+
+# --- AUTO-DISCOVERY MAGIC ---
+# این بخش خودکار می‌گردد تا فایل اگ را پیدا کند
+# this part automatically finds the Egg file 
+
+try:
+    # جستجو در پوشه هوم و پوشه فعلی
+# search in home and current folder
+
+    search_paths = [
+        os.path.expanduser("~/carla_client_lib/*.egg"),
+        os.path.abspath("./*.egg"),
+        os.path.expanduser("~/carla_sim/PythonAPI/carla/dist/*.egg") 
+    ]
+    
+    found_egg = None
+    for pattern in search_paths:
+        eggs = glob.glob(pattern)
+        if eggs:
+            found_egg = eggs[0]
+            break
+            
+    if found_egg:
+        print(f"✅ Found CARLA Egg file: {found_egg}")
+        sys.path.append(found_egg)
+    else:
+        print("❌ CRITICAL ERROR: Could not find any .egg file!")
+        print("   Please ensure 'carla-0.9.10-py3.7-linux-x86_64.egg' exists in ~/carla_client_lib")
+        sys.exit(1)
+
+    import carla
+    print("✅ Library Import Successful: carla")
+
+except ImportError as e:
+    print(f"❌ IMPORT ERROR: {e}")
+    sys.exit(1)
+# -----------------------------
+
+def main():
+    print("🔄 Attempting to connect to CARLA Server (localhost:2000)...")
+    try:
+        client = carla.Client('localhost', 2000)
+        client.set_timeout(5.0)
+        
+        world = client.get_world()
+        print(f"\n🌟 SUCCESS! Connected to Simulator.")
+        print(f"🗺️  Map Name: {world.get_map().name}")
+        
+    except RuntimeError as e:
+        print(f"\n❌ CONNECTION FAILED: {e}")
+        print("💡 Hint: Is the Docker container running? (docker ps)")
+
+if __name__ == '__main__':
+    main()
+
+```
+یا این؟
+```bash
+sys.path.append(glob.glob("**/carla-*-py3.7-*.egg", recursive=True)[0])
+import carla
+
+```
+نتیجه تست: اتصال موفقیت‌آمیز کلاینت (Ubuntu Host) به سرور (Docker Container) روی پورت`localhost:2000`و دریافت نام نقشه`(Town04)`.
