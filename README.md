@@ -58,6 +58,38 @@
 ابتدا ارور `curl not found` دریافت شد که با دستور زیر حل شد:
 
 ```bash
+
+
+import carla
+import random
+
+def main():
+    client = carla.Client('localhost', 2000)
+    client.set_timeout(10.0)
+    world = client.get_world()
+    blueprint_library = world.get_blueprint_library()
+    # ۱. ایجاد خودرو
+    bp = blueprint_library.filter('model3')[0]
+    spawn_point = random.choice(world.get_map().get_spawn_points())
+    vehicle = world.spawn_actor(bp, spawn_point)
+    # ۲. تنظیم حرکت خودکار
+    vehicle.set_autopilot(True)
+    # ۳. اضافه کردن سنسور دوربین (مثال)
+    cam_bp = blueprint_library.find('sensor.camera.rgb')
+    spawn_point = carla.Transform(carla.Location(x=2.5, z=0.7))
+    sensor = world.spawn_actor(cam_bp, spawn_point, attach_to=vehicle)
+    # دریافت داده
+    sensor.listen(lambda image: print("Image captured: ", image.frame))
+
+    print("Vehicle spawned! Press Ctrl+C to stop.")
+    try:
+        while True:
+            world.wait_for_tick()
+    except KeyboardInterrupt:
+        pass
+if name == '__main__':
+    main()
+
 sudo apt update && sudo apt install curl -y
 
 ```
