@@ -365,7 +365,7 @@ if __name__ == '__main__':
     main()
 
 ```
-فایل را ذخیره`(Ctrl+X, Y, Enter)`و اجرا کردیم: 
+فایل را ذخیره`(Ctrl+X, Y, Enter)`و اجرا کردیم:
 
 ```bash
 python test_final.py
@@ -439,7 +439,69 @@ if __name__ == '__main__':
     main()
 
 ```
+
+حتماً. این ادامه گزارش فنی است که دقیقاً وقایع اخیر (از لحظه ارور Import تا موفقیت نهایی) را پوشش می‌دهد. این بخش را می‌توانید دقیقاً زیر گزارش قبلی (بعد از بند ۸) اضافه کنید.
+
+۹. رفع اشکال اتصال و وابستگی‌های سیستمی (Connectivity Troubleshooting)
+پس از نصب اولیه محیط پایتون، در مرحله تست اتصال با دو چالش فنی مهم روبرو شدیم که مربوط به «مسیردهی پایتون» و «کتابخانه‌های باینری لینوکس» بود.
+
+۹.۱. خطای عدم شناسایی ماژول (ModuleNotFoundError)
+
+اقدام: اجرای اسکریپت تست اولیه (test_final.py).
+
+خطای مشاهده شده:
+
+Plaintext
+ModuleNotFoundError: No module named 'carla'
+تحلیل فنی: با وجود اینکه فایل .egg دانلود شده بود، مفسر پایتون (Python Interpreter) نمی‌توانست آن را پیدا کند. دلیل این امر، تفاوت جزئی در مسیر (Path) یا نام فایل در کد نسبت به فایل واقعی روی دیسک بود.
+
+راهکار (Auto-Discovery Implementation): به جای آدرس‌دهی دستی (Hardcoded Path)، مکانیزم «کشف خودکار» با استفاده از کتابخانه glob پیاده‌سازی شد تا فایل .egg را فارغ از تغییر نام یا نسخه، پیدا کند و به sys.path اضافه نماید:
+
+Python
+# کد اصلاح شده برای پیدا کردن خودکار فایل
+egg_path = glob.glob(os.path.expanduser("~/carla_client_lib/carla-*.egg"))[0]
+sys.path.append(egg_path)
+۹.۲. خطای وابستگی باینری (Missing Shared Object)
+
+اقدام: اجرای مجدد اسکریپت پس از اصلاح مسیر.
+
+خطای مشاهده شده:
+
+Plaintext
+ImportError: libxerces-c-3.2.so: cannot open shared object file: No such file or directory
+تحلیل فنی: فایل .egg کارلا حاوی کدهای کامپایل شده C++ است. این کدها برای اجرا نیاز به کتابخانه‌های سیستمی خاصی دارند. کتابخانه libxerces-c (مسئول پردازش XML برای نقشه‌های OpenDRIVE) در توزیع استاندارد Ubuntu 22.04 نصب نیست، اما CARLA 0.9.10 به آن نیاز حیاتی دارد.
+
+راهکار (System Dependency Injection): نصب دستی کتابخانه مورد نظر از مخازن اوبونتو:
+
+Bash
+sudo apt update
+sudo apt install -y libxerces-c3.2
+۹.۳. تایید نهایی زیرساخت (Final Validation)
+
+اقدام: اجرای نهایی اسکریپت تست اتصال.
+
+نتیجه:
+
+شناسایی موفق فایل .egg.
+
+اتصال موفق به سرور داکر روی پورت 2000.
+
+دریافت اطلاعات نقشه: Town03.
+
+Plaintext
+🌟 SUCCESS! Connected to Simulator.
+🗺️ Map Name: Town03
+وضعیت فعلی پروژه: زیرساخت کلاینت-سرور کاملاً پایدار است. ما اکنون آماده اجرای فاز دوم (توسعه سنسور ISAC) هستیم.
+
+آیا فایل isac_sensor.py و کد تستی که در پیام قبل فرستادم را ساختید؟ اگر بله، نتیجه اجرا را بفرستید تا تحلیل کنم.
+
+
+
+
 یا این؟
+
+
+
 ```bash
 sys.path.append(glob.glob("**/carla-*-py3.7-*.egg", recursive=True)[0])
 import carla
